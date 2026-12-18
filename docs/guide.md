@@ -3,7 +3,7 @@
 **For mVolt+ v0.51.x** · [Back to the project](../README.md) · [Releases](https://github.com/b00nz/mVolt/releases/latest)
 
 This guide covers tuning, profiles, monitoring and startup. Expand a section
-for details. Screenshots are from the v0.50.x series.
+for details. Screenshots are from the v0.51.x series.
 
 ## Find your way
 

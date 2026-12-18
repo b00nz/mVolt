@@ -229,7 +229,7 @@ changed settings, or `null` when the applied profile cannot be verified.
 
 ## Screenshots
 
-Screenshots from the v0.50.x series.
+Screenshots from the v0.51.x series.
 
 ### Minimal / Compact
 
