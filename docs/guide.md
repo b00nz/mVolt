@@ -1,6 +1,6 @@
 # mVolt+ user guide
 
-**For mVolt+ v0.50.x** · [Back to the project](../README.md) · [Releases](https://github.com/b00nz/mVolt/releases/latest)
+**For mVolt+ v0.51.x** · [Back to the project](../README.md) · [Releases](https://github.com/b00nz/mVolt/releases/latest)
 
 This guide covers tuning, profiles, monitoring and startup. Expand a section
 for details. Screenshots are from the v0.50.x series.
@@ -76,7 +76,7 @@ card's **+** and **−** buttons. **Esc** closes Settings, About and Review chan
 Reset is immediate and needs no second Apply.
 Changing a tile or V/F switch alone does not create a pending tuning change.
 Resetting one tile keeps its switches and leaves other unapplied edits alone.
-On **Power cap (watts)**, Reset releases the additional cap while keeping the
+On **GPU power cap (watts)**, Reset releases the additional cap while keeping the
 existing percentage setting; it does not set the percentage to 100%.
 
 **Boost lock**, applying a saved profile and Reset actions are immediate.
@@ -115,7 +115,7 @@ logon or for command-line/read-only launches.
 | GPU clock range | ✓ | ✓ | ✓ |
 | Fan control | ✓ | ✓ | ✓ |
 | Power limit (%) | ✓ | ✓ | ✓ |
-| Power cap (watts) | ✓ | ✓ | ✓ |
+| GPU power cap (watts) | ✓ | ✓ | ✓ |
 | Board input current limit | ✓ | ✓ | ✓ |
 | Core voltage limits | — | ✓ | ✓ |
 | MSVDD voltage limits | — | ✓ | ✓ |
@@ -131,7 +131,7 @@ logon or for command-line/read-only launches.
 | Thermal limits | — | — | ✓ |
 | **Visible tiles** | **11** | **17** | **22** |
 
-On laptops, the **CPU+GPU budget** tile joins Power cap (watts) in every preset;
+On laptops, the **CPU+GPU budget** tile joins GPU power cap (watts) in every preset;
 the counts above leave it out.
 
 Visibility does not guarantee hardware support; an unsupported control remains
@@ -333,6 +333,23 @@ higher frequency and negative values a lower one. Whether this changes measured
 speed or workload performance depends on the active task and other GPU limits.
 
 Reset clears the global offset while preserving regional curve edits.
+Negative secondary clock offsets (XBAR, SYS, Video and Host) stop 1 MHz above
+the driver's reported minimum floor to avoid unstable behavior on the exact
+floor boundary. On RTX 20 / Turing cards, secondary clock offsets are
+experimental.
+
+</details>
+
+<details>
+<summary><strong>Host clock offset</strong> — host interface clock (HOSTCLK) frequency</summary>
+
+Shown automatically only when the GPU reports a positive Host offset range —
+for example on supported RTX 20 / Turing cards (experimental) or on pre-RTX 50
+cards after raising **Host** above `0` in [BIOS override](#bios-override).
+Hidden on cards without a positive range, including RTX 50.
+
+Raising or lowering Host clocks is not verified across all boards and can
+affect PCIe/host stability. Reset returns the offset to `0`.
 
 </details>
 
@@ -407,10 +424,14 @@ return to percentage editing; see [Power cap in watts](#power-cap-in-watts).
 </details>
 
 <details>
-<summary><strong>Power cap (watts)</strong> — a board-power budget in watts</summary>
+<summary><strong>GPU power cap (watts)</strong> — a board-power budget in watts</summary>
 
 Sets a watt cap and, on supported GPUs, aligns the board-power request with it.
-Standard shows Target, Applied, Live and Allowed; Minimal uses a compact row.
+Standard labels the tile **GPU power cap (watts)** and shows Target, Applied,
+Live and Allowed; Minimal uses **GPU power cap** on a compact row (existing
+profile and configuration keys are unchanged). On single-board laptops whose
+board input-current sensor is missing or ambiguous, the watt cap operates in
+power-only mode while **Board input current** stays unavailable.
 Reset returns to percentage control without resetting it to 100%.
 
 See [Power cap in watts](#power-cap-in-watts) for examples, limits and persistence.
@@ -591,7 +612,7 @@ an applied fixed input.
 
 ## Power cap in watts
 
-**Power cap (watts)** sets a board-power budget. It can cap power below the
+**GPU power cap (watts)** sets a board-power budget. It can cap power below the
 percentage slider's minimum and uses the currently available maximum, including
 verified [BIOS overrides](#bios-override).
 
@@ -626,8 +647,10 @@ separate and the lower request can limit power. Check **Requested limit** and
 On laptops whose BIOS allows more power than the driver enforces, the cap also
 raises the laptop's own power request and its CPU+GPU budget by the same amount,
 and Dynamic Boost's GPU maximum to the cap. Dynamic Boost then sets the power
-request itself, up to that maximum, and Apply accepts its value. Reset returns
-all three. Desktop cards are unaffected.
+request itself, up to that maximum, and Apply accepts its value. When Dynamic
+Boost's platform GPU maximum stays below the applied watt cap, the tile's
+**Allowed** line appends **Platform limit** with hover help (and CLI apply JSON
+reports the same ceiling). Reset returns all three. Desktop cards are unaffected.
 
 A cap is a ceiling, not a target for consumption. An idle GPU or a light workload
 can draw much less than the applied value.
@@ -1531,11 +1554,13 @@ remove that first.
 with **1,000 ms** as the default. Enter it and press **Enter** or click **Set interval**. Longer
 intervals reduce updates and also slow software fan-curve responses.
 
-**Pause when minimized or in tray** pauses general monitoring unless a visible
-monitoring window or overlay needs it. An active fan curve still performs its
-required temperature checks. NVML readings are collected only while Telemetry or
-Overview is open, or an overlay GPU-load, power or limit-reasons reading is selected
-and the overlay is on or its editor is on screen.
+**Pause when minimized or in tray** pauses monitoring unless a visible
+monitoring window or active RTSS overlay needs it. With RTSS enabled, monitoring
+stays paused while no hooked app is running and resumes automatically when one
+starts; hidden overlay ticks skip dashboard-only reads while keeping active
+software fan curves on their own cadence. NVML readings run only while Telemetry
+or Overview is visible, or while an overlay GPU-load, power or limit-reasons
+reading is active or open in the overlay editor.
 
 To use RTSS, run RivaTuner Statistics Server, enable **Show telemetry in the RTSS
 overlay**, and choose your readings. RTSS must also display its overlay in the
@@ -1660,6 +1685,10 @@ is applied or stored in a profile.** Apply still includes hidden enabled cards.
 New configurations have no pinned cards, so Quick tuning appears only after you
 pin one. Existing saved pins are preserved.
 
+To restore the older application icon on window titles, the taskbar and the tray
+without changing the executable icon itself, add `"useOldIcon": true` to
+`appearance.json` and restart mVolt+.
+
 ## Advanced tuning
 
 The two range options change the values mVolt+ permits you to edit. They do not establish
@@ -1722,9 +1751,9 @@ Open **Settings → Advanced tuning → BIOS override**. The window has four tab
 
 | Tab | Controls |
 | --- | --- |
-| **Clocks** | Minimum and maximum offsets for Core, Memory, XBAR, SYS and Video |
-| **Power & current** | Power limit, board input current limit, NVVDD and MSVDD current limits |
-| **Voltage** | NVVDD and MSVDD REL, ALT/OP, OV and VMIN voltage limits, Black-screen fix, Voltage offsets and Speedo |
+| **Clocks** | Minimum and maximum offsets for Core, Memory, XBAR, SYS, Video and (on supported pre-RTX 50 BIOSes) Host |
+| **Power & current** | Power limit, optional Core power threshold (when declared on older BIOSes), board input current limit, NVVDD and MSVDD current limits |
+| **Voltage** | NVVDD and MSVDD REL, ALT/OP, OV and VMIN voltage limits, experimental RTX 50 NVVDD/MSVDD PWM offsets, Black-screen fix, Voltage offsets and Speedo |
 | **Fans** | Logical fan-channel count and PWM frequency |
 
 A dot on a tab marks entries there that are not saved yet.
@@ -1769,9 +1798,18 @@ Each control is checked independently. An unavailable row leaves the other
 supported controls usable; hover over **Unavailable** for the reason. The window
 scrolls on smaller displays.
 
-RTX 30 cards have fewer rows: **Board input current limit** and **MSVDD current
-limit** are unavailable, **VMIN** is calculated, and REL, ALT/OP and OV are
-offered where the BIOS gives them a fixed value.
+RTX 30 cards have fewer rows: **Board input current limit** is shown only where
+the BIOS declares a supported paired current entry, **MSVDD current limit** is
+unavailable, **VMIN** is calculated, and REL, ALT/OP and OV are offered where
+the BIOS gives them a fixed value.
+
+When declared by an older BIOS, **Core power threshold** appears on **Power &
+current** and **Host** appears on **Clocks** (both are hidden when absent,
+including on RTX 50). Saving a higher **Core power threshold** updates the
+default and lifts its ceiling together to remove an internal core-rail power
+cap on some GPUs; raising it can reduce VRM protection and cause instability.
+Raising **Host** maximum above `0` unlocks the **Host clock offset** dashboard
+tile after restart; higher values can affect PCIe/host stability.
 
 **Speedo** on the **Voltage** tab overrides the Speedo value the driver reports
 for this GPU; its effect on voltage and clocks depends on the driver and
@@ -1790,7 +1828,7 @@ as drafts where supported. Review them and choose **Save limits** to use the new
 ### Voltage limits
 
 The **Voltage** tab sets each rail's voltage limits in mV, followed by two
-On/Off rows:
+On/Off rows and, on supported RTX 50 BIOSes, two experimental PWM offset rows:
 
 | Row | What it sets |
 | --- | --- |
@@ -1800,6 +1838,8 @@ On/Off rows:
 | **VMIN** | Minimum voltage limit, the lowest voltage the card uses |
 | **Black-screen fix** | On lets the driver lower MSVDD REL by 50 mV; Off removes this after a GPU restart |
 | **Voltage offsets (experimental)** | On makes the dashboard voltage-limit offsets work again on RTX 50 with driver 621.01 and later |
+| **NVVDD PWM offset** | Flat RTX 50 calibration shift for NVVDD across P8–P0, in signed mV (experimental) |
+| **MSVDD PWM offset** | Flat RTX 50 calibration shift for MSVDD across P8–P0, in signed mV (experimental) |
 
 On most desktop RTX 50 BIOSes, **REL** sets the limit your card calculates.
 On other BIOSes it only caps that limit, so raising it above the calculated
@@ -1835,6 +1875,13 @@ REL the card runs at; hover it for the values at Voltage Boost 0 % and 100 %.
 **Voltage offsets (experimental)** follows it on RTX 50 with driver 621.01 and
 later, and while the active BIOS has them, so **Off** stays available. See
 [Raising voltage and OCP on driver 621.01 and later](#raising-voltage-and-ocp-on-driver-62101-and-later).
+
+**NVVDD PWM offset** and **MSVDD PWM offset** (experimental, RTX 50 only; hidden
+when unsupported) apply a flat PWM calibration shift in mV across all P-states
+(P8–P0), bounded by the card's BIOS regulator range. Positive values raise
+delivered voltage, negative values lower it, and `0` restores stock calibration.
+Commanded voltage and policy labels stay unchanged; check delivered voltage on
+the on-die ADC readout in **Telemetry**.
 
 ### Current limits
 
@@ -2039,8 +2086,9 @@ Support for ordinary power and clock controls does not imply support for a
 particular voltage rail or editor.
 
 The app checks support separately for each control and sensor, including
-supported interfaces in older NVIDIA drivers. Available features depend on
-your GPU and driver; one unavailable feature does not disable the others.
+older NVIDIA drivers (compatibility verified through driver **621.47**).
+Available features depend on your GPU, VBIOS and driver; one unavailable feature
+does not disable the others.
 On RTX 50 with driver 621.01 and later, the dashboard voltage limits, OCP unlock
 and the board-current auxiliary limit are unavailable; see [Driver 621.01 and later](#driver-62101-and-later).
 The BIOS override still raises voltage limits and OCP there, and its **Voltage
@@ -2124,10 +2172,11 @@ They do not create a dashboard draft. Unspecified controls are left untouched.
 | `--msvdd-offsets` | `VMIN,REL,ALT[,OV]`, signed mV offsets for MSVDD |
 | `--core` / `--mem` | Core or memory offset in MHz |
 | `--xbar-offset` / `--sys-offset` / `--video-offset` | Domain clock offset in MHz |
+| `--host-offset` | Host interface clock (`HOSTCLK`) offset in MHz (when supported) |
 | `--core-vdemand` / `--xbar-vdemand` / `--sys-vdemand` / `--video-vdemand` | Domain voltage demand in mV |
 | `--power` | Board power limit in percent of default |
 | `--power-cap-watts` | Watt budget, from 1 W through the available maximum; up to three decimal places |
-| `--return-to-percentage` | Releases the additional cap without changing the percentage setting; no argument |
+| `--return-to-percentage` | Releases the watt cap and leaves the percentage limit where it is; no argument |
 | `--boost` | Voltage Boost percentage |
 | `--msvdd-clock-ratio` | NVVDD/MSVDD clock propagation ratio |
 | `--nvvdd-ocp` / `--msvdd-ocp` | Rail output-current limit in amps |

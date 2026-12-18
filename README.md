@@ -21,24 +21,20 @@ settings and profiles in a `Data` folder beside it. **Uninstall mVolt+** in
 **Settings → General** removes everything mVolt+ set up; then delete the
 executable and restart Windows.
 
-This README and the guide cover **mVolt+ v0.50.x**. Check the release page for
+This README and the guide cover **mVolt+ v0.51.x**. Check the release page for
 the currently downloadable version.
 
-## v0.50.x highlights
+## v0.51.x highlights
 
-- **BIOS override:** Direct and BIOS-file methods for clock-offset ranges, power and current limits, NVVDD/MSVDD REL, ALT/OP, OV and VMIN voltage limits and Speedo, on four tabs with BIOS defaults beside active values and Restart GPU recovery. RTX 30 support is experimental and covers power, NVVDD OCP, voltage limits, clock ranges and fans. On RTX 50 with driver 621.01 and later, it raises voltage and OCP, and experimental **Voltage offsets** make the dashboard voltage limits work again. **Black-screen fix** switches the driver's −50 mV MSVDD REL change on or off. Voltage limits above 1.15 V turn **XOC voltage range** on by itself. [Guide](docs/guide.md#bios-override) · [Voltage on 621.01+](docs/guide.md#raising-voltage-and-ocp-on-driver-62101-and-later).
-- **Power and current:** percentage or watt-based power control, separate board-input current control, and profile and Overview support. Except on laptops, a watt cap above the percentage limit raises the percentage with it. On laptops, the watt cap raises the CPU+GPU budget and Dynamic Boost's GPU maximum with it, and the CPU+GPU budget tile sets the CPU's share up to the power adapter's rating.
-- **Fan control:** a unified mVolt / GPU editor with temperature, PWM and RPM fields, per-fan software curves that follow GPU temperature, hotspot or both, saved GPU policies and startup Apply, then exit. BIOS override adds fan layout and PWM frequency controls.
-- **Thermal limits:** GPU, hotspot and memory temperature limits in °C, with profile support and Reset.
-- **Curves:** Core and fabric V/F editing, Flatten above with Drop tail / Match tail and a warming preview, software fan curves, precise point selection and dragging, and improved curve preservation during Apply and Reset.
-- **Dashboard:** Standard and Minimal / Compact layouts, expandable fan and thermal rows, independent overvoltage switches and visibility, corrected sliders, memory, XBAR and SYS clock header readings, per-card Apply beside Reset and Enter-to-apply.
-- **Profiles:** normal profiles and full snapshots, saved clock locks, a redesigned selector with save, overwrite and delete actions and an active-profile dot, a header Save button, clear save previews, compact details with Load for editing or an optional classic Profile Manager, editable names and shortcuts, a startup profile menu with an adjustable logon delay, and the applied profile name in `--status` JSON.
-- **Telemetry:** expanded GPU and memory temperatures, firmware-reported Vrel, ASIC information with Speedo and a copyable ECID, older memory V/F model support, and per-pin 12V-2x6 connector readings from a WireView Pro II, MSI Ai1600TS / Ai1300TS power supplies or supported ASUS RTX 50 cards.
-- **RTSS overlay:** GPU readings, limit reasons, profile and Boost Lock state, FPS, frame time, average FPS and lows, plus CPU and RAM readings through the optional PawnIO driver. A drag-and-drop editor builds your own rows with aligned columns and adjustable spacing, display formats, renamed units, value and unit colors, opacity, warning colors, renaming and hidden names, presets, and saved and shareable layouts.
-- **Shortcuts:** global profile shortcuts, Toggle Boost Lock, Toggle RTSS overlay and Toggle RTSS benchmark, including tray operation.
-- **Shunt multiplier:** correction for power and current readings, board-power Request and Runtime limits, and RTSS.
-- **Everyday use:** portable mode, clearer hover help, accessible profile menus, background saves, fully drawn menus and windows, and improved window handling across displays and scaling changes.
-- **Recovery and compatibility:** improved Apply, Reset all, limit-method switching, startup recovery and restart handling, plus broader support for older GPUs, GPUs in TCC mode and laptop power/current controls.
+- **BIOS override:** Direct and BIOS-file overrides for clock ranges (including **Host** on supported pre-RTX 50 BIOSes), power and current limits, optional **Core power threshold**, NVVDD/MSVDD voltage limits, experimental RTX 50 **NVVDD / MSVDD PWM offsets**, **Black-screen fix**, **Voltage offsets (experimental)**, Speedo, and fan settings. Voltage limits above 1.15 V enable **XOC voltage range** automatically. [Guide](docs/guide.md#bios-override) · [Voltage on 621.01+](docs/guide.md#raising-voltage-and-ocp-on-driver-62101-and-later).
+- **Clocks and curves:** Core and fabric V/F editing across wider Core V/F layouts (with Flatten above and warming preview), experimental RTX 20 secondary clock offsets, an automatic **Host clock offset** tile (`--host-offset` CLI flag) when supported, safer secondary clock minimum floors, and improved curve preservation during Apply and Reset.
+- **Power and current:** percentage or watt-based **GPU power cap** (including power-only laptop support and a **Platform limit** indicator when Dynamic Boost caps power), board input current, and laptop CPU+GPU budget control.
+- **Fan control:** unified mVolt / GPU editor with gradient fills and live-point pills, per-fan software curves (GPU temp, hotspot or both), saved GPU policies, and startup Apply, then exit.
+- **Thermal limits:** separate GPU, hotspot and memory limits in °C, with profile support and Reset.
+- **Dashboard:** Standard and Minimal layouts with live column drag-resize, clean un-maximize transitions, collapsible detail rows, Semibold typography with stronger enabled/disabled contrast, improved Light/Dark/Midnight readability, wider Minimal inputs, per-card Apply beside Reset, and Enter-to-apply.
+- **Profiles:** normal profiles and full snapshots, saved clock locks, redesigned selector with active-profile dot, header Save button, compact details or classic Profile Manager, shortcuts, startup logon delay, and applied profile name in `--status`.
+- **Telemetry and RTSS:** expanded temperatures, per-GPC voltage deviation bars, firmware Vrel, ASIC/Speedo/copyable ECID, 12V-2x6 per-pin readings (WireView Pro II, MSI Ai1600TS/Ai1300TS, supported ASUS RTX 50 cards), drag-and-drop RTSS overlay editor with optional PawnIO CPU/RAM stats, and smart RTSS idle pause when minimized or in tray.
+- **Everyday use:** global profile, Boost Lock, RTSS overlay and benchmark hotkeys; shunt multiplier; portable mode; native Windows tray menu; and optional `"useOldIcon": true` in `appearance.json` for the classic icon.
 
 [Release notes](https://github.com/b00nz/mVolt/releases) · [Get a BIOS copy](docs/guide.md#bios-copy)
 
@@ -52,17 +48,21 @@ the currently downloadable version.
 - **Voltage limits:** NVVDD/core and MSVDD/fabric cards with a range slider and
   Min/Max fields, or individual VMIN, REL, ALT/OP and supported OV offsets.
   Both views edit offsets and show the current voltage limits.
-- **Clocks:** core, memory, XBAR, SYS and video offsets; per-domain voltage
-  demand; core/fabric clock propagation ratio; GPU clock range and Boost lock.
+- **Clocks:** core, memory, XBAR, SYS, video and supported host (HOSTCLK) offsets;
+  per-domain voltage demand; core/fabric clock propagation ratio; GPU clock range
+  and Boost lock.
 - **V/F editor:** Core and supported XBAR/SYS/Video curves, point and region
   editing, wheel zoom, right-drag pan, keyboard selection, Flatten and Undo/Redo.
   Each curve has its own Enabled switch and optional reference line. Core also
   offers a live operating-point marker and immediate voltage-point or maximum-clock locks.
-- **Power and cooling:** percentage or watt-based power control, board input
-  current, Voltage Boost, NVVDD/MSVDD OCP, thermal limit, fixed fan duty,
-  shared or per-fan software curves and supported GPU fan-policy editing.
-- **BIOS override:** use Direct or a BIOS file to change clock ranges, voltage,
-  power and current limits, fan layout and PWM frequency.
+- **Power and cooling:** percentage or watt-based **GPU power cap** control, board input
+  current, Voltage Boost, NVVDD/MSVDD OCP, thermal limit, fixed fan duty and
+  software fan curves, also per fan, or supported GPU fan-policy editing.
+- **BIOS override:** use Direct or a BIOS file to change clock ranges, voltage
+  limits, experimental RTX 50 PWM voltage offsets, power and current limits
+  (including optional legacy core power thresholds), Speedo, the black-screen fix,
+  fan layout and PWM frequency, and to re-enable dashboard voltage offsets on
+  RTX 50 with driver 621.01 and later.
   Saved limits persist in this Windows installation until reverted; neither method flashes the card.
 - **Monitoring:** rail and ADC readings, clock graphs, power, P-states,
   temperatures, boost-limit reasons, memory timings, memory pressure, PCIe traffic
@@ -111,9 +111,10 @@ with it. Applying a percentage profile releases a cap owned by mVolt+ first.
 Full snapshots retain the exact applied power requests.
 See [power controls in profiles](docs/guide.md#power-controls-in-profiles).
 
-Boost lock and the V/F editor's point/clock locks act immediately. Profiles
-saved while a lock is held restore it; a normal profile without a lock leaves
-the current lock alone. Core, XBAR, SYS and Video curves are saved separately.
+Both profile modes save held clock locks: Boost lock or the V/F editor's
+voltage point, plus a maximum-clock limit. A profile without a lock leaves the
+current lock alone; Reset all releases it. Core, XBAR, SYS and Video curves are
+saved separately.
 Normal profiles save enabled curves that have already been applied. Disabled
 curves are left out. Full snapshots save supported curves even when disabled.
 A profile that does not contain a curve leaves it unchanged.
@@ -179,9 +180,9 @@ correct supported power and current displays. It does not change tuning values.
 Compatibility is checked separately for each control and sensor. Support
 includes older NVIDIA driver interfaces; available features vary by GPU and
 driver. Voltage boost may be available even when voltage-limit editing is not.
-On RTX 50 with driver 621.01 and later, the dashboard voltage limits need the
-experimental **Voltage offsets** of the [BIOS override](docs/guide.md#raising-voltage-and-ocp-on-driver-62101-and-later),
-which also raises voltage and OCP there.
+On RTX 50 with driver 621.01 and later, the dashboard voltage limits are
+unavailable until Voltage offsets are turned on in the [BIOS override](docs/guide.md#raising-voltage-and-ocp-on-driver-62101-and-later),
+which also raises voltage and OCP. Other GPUs keep them.
 
 Readings the driver does not provide remain unavailable. Thermal temperatures
 that cannot be verified are labelled unconfirmed.
@@ -289,6 +290,7 @@ Screenshots from the v0.50.x series.
 - Working NVML support for GPU clock-range control and NVML telemetry.
 - RivaTuner Statistics Server only for the optional overlay.
 - PawnIO only for some optional CPU and RAM overlay readings.
+- Internet access only for Check for updates (GitHub).
 
 mVolt+ is an independent third-party project, not affiliated with or endorsed
 by NVIDIA. NVIDIA, GeForce and RTX are trademarks of NVIDIA Corporation.
